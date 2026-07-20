@@ -1,3 +1,7 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { revealChildren } from "../lib/anim";
+
 const ENDPOINTS = [
   ["GET /health", "row counts, liveness"],
   ["GET /search?q=&mode=", "one retrieval mode"],
@@ -12,13 +16,15 @@ const ENDPOINTS = [
 ];
 
 export default function Api() {
+  const root = useRef(null);
+  useEffect(() => { revealChildren(root.current); }, []);
   return (
-    <section id="api" style={{ paddingBottom: 120 }}>
-      <div className="kicker">the surface</div>
-      <h2>Ten endpoints. Zero filler.</h2>
-      <div className="card" style={{ padding: 0, overflow: "hidden", marginTop: 26 }}>
+    <section id="api" ref={root} style={{ paddingBottom: 120 }}>
+      <div className="kicker" data-reveal="0">the surface</div>
+      <h2 data-reveal="1">Ten endpoints. Zero filler.</h2>
+      <div className="card" data-reveal="2" style={{ padding: 0, overflow: "hidden", marginTop: 26 }}>
         {ENDPOINTS.map(([sig, desc], i) => (
-          <div key={sig} style={{
+          <div key={sig} data-reveal={3 + i * 0.5} style={{
             display: "flex", justifyContent: "space-between", gap: 20, padding: "13px 20px",
             borderTop: i ? "1px solid var(--line)" : "none", fontSize: 13.5,
           }}>
@@ -27,7 +33,7 @@ export default function Api() {
           </div>
         ))}
       </div>
-      <p className="mono" style={{ color: "var(--dim)", fontSize: 12, marginTop: 30, textAlign: "center" }}>
+      <p className="mono" data-reveal="4" style={{ color: "var(--dim)", fontSize: 12, marginTop: 30, textAlign: "center" }}>
         AlgoRAG — FastAPI · pgvector · BM25 · RRF · cross-encoder · Ollama · LangGraph
       </p>
     </section>

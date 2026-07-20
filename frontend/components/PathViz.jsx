@@ -1,53 +1,102 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { revealChildren } from "../lib/anim";
 import { getJSON } from "../lib/api";
+import { DAG_SVG, TOPIC_TO_NODE } from "./dagSvg";
 
 const GOALS = ["dynamic programming", "sliding window", "shortest path", "backtracking", "greedy", "union find"];
+const IDLE = "press play — only ancestors of the goal enter the sort";
 
 export default function PathViz() {
+  const root = useRef(null);
+  const dagBox = useRef(null);
   const [goal, setGoal] = useState(GOALS[0]);
-  const [path, setPath] = useState([]);
-  const [shown, setShown] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
+  const [status, setStatus] = useState(IDLE);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => { revealChildren(root.current); }, []);
+
+  function resetDag() {
+    const svg = dagBox.current?.querySelector("#dag");
+    if (!svg) return;
+    svg.querySelectorAll("g[id^='n-']").forEach((g) => {
+      g.setAttribute("opacity", "1");
+      const rect = g.querySelector("rect");
+      const isDp = g.id === "n-dp";
+      rect.setAttribute("stroke", isDp ? "rgba(95,220,138,.45)" : "rgba(255,255,255,.18)");
+      rect.setAttribute("fill", isDp ? "rgba(95,220,138,.08)" : "rgba(255,255,255,.05)");
+      const ord = g.querySelector(".ord");
+      if (ord) ord.setAttribute("opacity", "0");
+      const num = ord?.querySelector("text");
+      if (num) num.textContent = "";
+    });
+  }
 
   async function run() {
-    setBusy(true); setErr(""); setPath([]); setShown(0);
+    if (running) return;
+    setRunning(true);
+    resetDag();
+    setStatus("querying backend · reverse DFS from goal · computing in_degree …");
+    let path;
     try {
-      const r = await getJSON(`/path?goal=${encodeURIComponent(goal)}`);
-      setPath(r.path);
-      // reveal one node at a time — Kahn's algorithm, visualized
-      r.path.forEach((_, i) => setTimeout(() => setShown(i + 1), 350 * (i + 1)));
-    } catch (e) { setErr(e.message); }
-    finally { setBusy(false); }
+      path = (await getJSON(`/path?goal=${encodeURIComponent(goal)}`)).path;
+    } catch (e) {
+      setStatus(`⚠ ${e.message}`);
+      setRunning(false);
+      return;
+    }
+    const svg = dagBox.current?.querySelector("#dag");
+    const litIds = new Set(path.map((t) => TOPIC_TO_NODE[t]).filter(Boolean));
+    // dim everything that ISN'T an ancestor of the goal (pruning)
+    svg?.querySelectorAll("g[id^='n-']").forEach((g) => {
+      if (!litIds.has(g.id)) g.setAttribute("opacity", ".22");
+    });
+    // light nodes in Kahn order
+    path.forEach((topic, i) => {
+      setTimeout(() => {
+        const g = svg?.querySelector(`#${TOPIC_TO_NODE[topic]}`);
+        const last = i === path.length - 1;
+        if (g) {
+          const rect = g.querySelector("rect");
+          rect.setAttribute("stroke", last ? "#5fdc8a" : "#6c8cff");
+          rect.setAttribute("fill", last ? "rgba(95,220,138,.16)" : "rgba(108,140,255,.14)");
+          const ord = g.querySelector(".ord");
+          if (ord) {
+            ord.setAttribute("opacity", "1");
+            const num = ord.querySelector("text");
+            if (num) num.textContent = String(i + 1);
+          }
+        }
+        setStatus(last
+          ? `✓ done — ${path.length} topics in dependency-safe order (rest pruned: not ancestors of ${goal})`
+          : `pop “${topic}” → order[${i}] · decrement in_degree of its dependents`);
+        if (last) setRunning(false);
+      }, 430 * (i + 1));
+    });
   }
 
   return (
-    <section id="path">
-      <div className="kicker">prerequisite DAG</div>
-      <h2>Kahn&apos;s toposort, visualized.</h2>
-      <p className="sub">
-        Pick a goal — the backend walks the prerequisite graph backwards, then emits
-        topics in dependency order. Each node appears only when its prerequisites are done.
+    <section id="path" ref={root}>
+      <div className="kicker" data-reveal="0">prerequisite DAG</div>
+      <h2 data-reveal="1">Kahn&apos;s toposort, visualized.</h2>
+      <p className="sub" data-reveal="2">
+        The backend walks the prerequisite graph backwards from your goal, then emits
+        topics in dependency order. Nodes that aren&apos;t ancestors never enter the sort.
       </p>
-      <div style={{ display: "flex", gap: 10, margin: "22px 0", flexWrap: "wrap" }}>
+      <div data-reveal="3" style={{ display: "flex", gap: 10, margin: "22px 0", flexWrap: "wrap" }}>
         {GOALS.map((g) => (
-          <button key={g} className={`btn ${g === goal ? "active" : ""}`} onClick={() => setGoal(g)}>{g}</button>
+          <button key={g} className={`pill ${g === goal ? "on" : ""}`}
+            onClick={() => { setGoal(g); resetDag(); setStatus(IDLE); }}>{g}</button>
         ))}
-        <button className="btn primary" onClick={run} disabled={busy}>▶ Run Kahn&apos;s toposort</button>
+        <button className="btn primary glow" onClick={run} disabled={running}>
+          ▶ Run Kahn&apos;s toposort
+        </button>
       </div>
-      {err && <p className="mono" style={{ color: "var(--pink)" }}>⚠ {err}</p>}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", minHeight: 52 }}>
-        {path.slice(0, shown).map((t, i) => (
-          <span key={t} style={{ display: "flex", alignItems: "center", gap: 10 }} className="rise">
-            <span className="card mono" style={{
-              padding: "9px 15px", fontSize: 13,
-              borderColor: i === path.length - 1 ? "var(--purple)" : "var(--line)",
-              color: i === path.length - 1 ? "var(--purple)" : "var(--text)",
-            }}>{t}</span>
-            {i < shown - 1 && <span style={{ color: "var(--dim)" }}>→</span>}
-          </span>
-        ))}
+      <div className="card" data-reveal="4" style={{ overflowX: "auto" }}>
+        <div ref={dagBox} dangerouslySetInnerHTML={{ __html: DAG_SVG }} />
+        <div className="mono" style={{ fontSize: 12.5, color: "var(--blue-soft)", marginTop: 10, minHeight: 18 }}>
+          {status}
+        </div>
       </div>
     </section>
   );

@@ -93,3 +93,63 @@ pre.stream {
   padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted);
 }
 .chip { color: var(--green); }
+
+/* pill mode buttons (mockup style) */
+.pill {
+  font-family: var(--mono); font-size: 13px; font-weight: 700; cursor: pointer;
+  border-radius: 99px; padding: 9px 22px; transition: all 0.3s;
+  background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid rgba(255,255,255,0.14);
+}
+.pill.on {
+  background: linear-gradient(100deg, var(--blue), var(--purple));
+  color: var(--bg); border-color: transparent;
+}
+
+/* animated rank board */
+.rank-board { position: relative; height: 360px; overflow: hidden; }
+.rank-row {
+  position: absolute; left: 0; right: 0; height: 52px; border-radius: 12px;
+  display: flex; align-items: center; gap: 14px; padding: 0 16px;
+  border: 1px solid rgba(255,255,255,0.09); background: rgba(255,255,255,0.04);
+  transition: top .7s cubic-bezier(.22,1,.36,1), opacity .5s, background .5s, border-color .5s;
+}
+.rank-row .bar {
+  position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+  transition: width .7s cubic-bezier(.22,1,.36,1);
+}
+
+/* thinking dots */
+@keyframes dotPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.dots span { animation: dotPulse 1.2s infinite; display: inline-block; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+
+/* answer chips */
+.a-chip {
+  display: inline-block; font-family: var(--mono); font-size: 12px;
+  padding: 5px 12px; border-radius: 99px; margin: 3px 4px 0 0;
+  border: 1px solid rgba(140,120,255,.4); color: var(--blue-soft);
+  background: rgba(108,140,255,.08); animation: rise .5s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* vertical marquee of problem titles (hero backdrop) */
+@keyframes marqueeY { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.marquee-col { animation: marqueeY 38s linear infinite; }
+
+/* pinned pipeline */
+.pl-scene {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 22px; padding: 0 24px;
+  opacity: 0; transform: translateY(36px) scale(.97);
+  transition: opacity .6s, transform .6s; text-align: center;
+}
+.pl-scene.on { opacity: 1; transform: none; }
+.pl-scene.past { opacity: 0; transform: translateY(-36px) scale(.97); }
+
+/* glow pulse for special CTAs */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 24px rgba(108,140,255,.35); }
+  50% { box-shadow: 0 0 60px rgba(176,107,255,.55); }
+}
+.glow { animation: pulseGlow 3s ease-in-out infinite; }

@@ -10,9 +10,9 @@ import Api from "../components/Api";
 export default function Page() {
   return (
     <>
-      {/* floating gradient orbs from the mockup */}
-      <div className="orb" style={{ width: 420, height: 420, top: "-6%", left: "-8%", background: "radial-gradient(circle,#6c8cff55,transparent 70%)" }} />
-      <div className="orb" style={{ width: 380, height: 380, top: "30%", right: "-10%", background: "radial-gradient(circle,#b06bff44,transparent 70%)", animationDelay: "-7s" }} />
+      {/* floating orbs — parallaxed by GSAP in Hero */}
+      <div id="orb1" className="orb" style={{ width: 440, height: 440, top: "-6%", left: "-8%", background: "radial-gradient(circle,#6c8cff55,transparent 70%)" }} />
+      <div id="orb2" className="orb" style={{ width: 400, height: 400, top: "34%", right: "-10%", background: "radial-gradient(circle,#b06bff44,transparent 70%)", animationDelay: "-7s" }} />
       <Nav />
       <main>
         <Hero />

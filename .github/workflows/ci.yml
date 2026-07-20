@@ -1,0 +1,51 @@
+# CI: every push runs lint + unit tests. The retrieval eval gate runs the
+# full pipeline against a real pgvector database spun up as a service —
+# if Recall@5 drops below threshold, the build fails. That's LLMOps.
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps (light — no torch needed for unit tests)
+        run: pip install pytest ruff pydantic-settings rank-bm25 numpy
+      - name: Lint
+        run: ruff check app/ tests/ --select E9,F63,F7,F82  # errors only
+      - name: Unit tests (DSA + retrieval logic, no infra)
+        run: pytest tests/ -q
+
+  # Heavier job: real DB + embeddings + the eval gate.
+  # Runs only on main to keep PR feedback fast.
+  eval-gate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: algorag
+          POSTGRES_PASSWORD: algorag
+          POSTGRES_DB: algorag
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U algorag" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install full deps
+        run: pip install -r requirements.txt
+      - name: Ingest (limited corpus for CI speed)
+        run: |
+          python -m app.ingest.run --limit 300
+          python -m app.ingest.topics
+      - name: Retrieval eval gate
+        run: python -m app.eval.run --gate 0.6 --verbose
