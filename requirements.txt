@@ -8,3 +8,4 @@ datasets
 httpx
 pydantic-settings
 numpy
+langgraph

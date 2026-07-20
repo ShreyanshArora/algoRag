@@ -11,11 +11,24 @@ problems are what the user actually wants. We dedupe to the best
 chunk per problem using DISTINCT ON (a very Postgres idiom worth knowing).
 """
 from app.db import get_conn
+from app.dsa.lru import LRUCache
 from app.ingest.embedder import embed_texts
+
+# OUR hand-rolled LRU in front of the embedding model: repeated queries
+# skip a full transformer forward pass. Check /cache/stats for hit rate.
+query_cache = LRUCache(capacity=512)
+
+
+def embed_query(query: str):
+    vec = query_cache.get(query)
+    if vec is None:
+        vec = embed_texts([query])[0]
+        query_cache.put(query, vec)
+    return vec
 
 
 def dense_search(query: str, k: int = 20) -> list[dict]:
-    qvec = embed_texts([query])[0]
+    qvec = embed_query(query)
     sql = """
         SELECT DISTINCT ON (p.id)
             p.id, p.slug, p.title, p.difficulty, p.topics,
