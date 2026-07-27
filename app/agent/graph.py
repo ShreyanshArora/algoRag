@@ -19,7 +19,7 @@ from langgraph.graph import END, StateGraph
 
 from app.dsa.features import recommend
 from app.dsa.graph import known_topics, learning_path
-from app.generation.ollama_client import chat
+from app.generation.provider import chat
 from app.generation.rag import answer
 
 

@@ -5,7 +5,7 @@ talk about. Everything else in the repo exists to make these lines good.
 """
 from collections.abc import Iterator
 
-from app.generation.ollama_client import chat, chat_stream
+from app.generation.provider import chat, chat_stream
 from app.generation.prompts import EXPLAIN, HINT, SYSTEM, build_context
 from app.retrieval.search import search
 

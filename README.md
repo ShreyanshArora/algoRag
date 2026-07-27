@@ -14,14 +14,19 @@
 
 ## Retrieval evaluation (15-query paraphrased gold set)
 
-Run `python -m app.eval.run` and paste your table here:
+Reproduce with `python -m app.eval.run`.
 
-| mode   | Recall@5 | MRR | p50 ms |
-|--------|---------:|----:|-------:|
-| dense  |        – |   – |      – |
-| sparse |        – |   – |      – |
-| hybrid |        – |   – |      – |
-| rerank |        – |   – |      – |
+| mode   | Recall@5 |   MRR | p50 ms |
+|--------|---------:|------:|-------:|
+| dense  |     0.73 | 0.528 |     28 |
+| sparse |     0.53 | 0.369 |      2 |
+| hybrid |     0.80 | 0.488 |     18 |
+| rerank |     0.93 | 0.741 |    314 |
+
+Each stage earns its keep: fusing sparse+dense lifts Recall@5 from 0.73 to 0.80,
+and the cross-encoder rerank pushes it to 0.93 with MRR 0.741 (the right problem
+is usually #1) — paid for with latency (~300 ms vs 28 ms). Classic
+retrieve-then-rerank tradeoff.
 
 ## Quickstart
 
