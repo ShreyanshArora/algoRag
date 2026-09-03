@@ -28,7 +28,7 @@ jobs:
           az containerapp update \
             -n algorag-api -g algorag-rg \
             --image algorag.azurecr.io/algorag:${{ github.sha }} \
-            --cpu 1 --memory 2Gi
+            --cpu 2 --memory 4Gi
 
       - name: Show the URL
         run: az containerapp show -n algorag-api -g algorag-rg --query properties.configuration.ingress.fqdn -o tsv
