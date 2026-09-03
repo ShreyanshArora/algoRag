@@ -18,7 +18,7 @@ jobs:
       - name: Lint
         run: ruff check app/ tests/ --select E9,F63,F7,F82  # errors only
       - name: Unit tests (DSA + retrieval logic, no infra)
-        run: pytest tests/ -q
+        run: PYTHONPATH=. pytest tests/ -q
 
   # Heavier job: real DB + embeddings + the eval gate.
   # Runs only on main to keep PR feedback fast.
