@@ -25,10 +25,14 @@ jobs:
 
       - name: Deploy new image to Container App
         run: |
+          az containerapp ingress update \
+            -n algorag-api -g algorag-rg --target-port 8000
           az containerapp update \
             -n algorag-api -g algorag-rg \
             --image algorag.azurecr.io/algorag:${{ github.sha }} \
-            --cpu 2 --memory 4Gi
-
+            --cpu 2 --memory 4Gi \
+            --set-env-vars \
+              DATABASE_URL="postgresql://algorag:AlgoRag_Deploy_2026!@algorag-pg-13258.postgres.database.azure.com:5432/algorag?sslmode=require" \
+              LLM_PROVIDER=ollama
       - name: Show the URL
         run: az containerapp show -n algorag-api -g algorag-rg --query properties.configuration.ingress.fqdn -o tsv
