@@ -56,7 +56,10 @@ jobs:
              "tenantId":"${{ secrets.AZURE_TENANT_ID }}"}
 
       - name: Build frontend image
-        run: az acr build -r algorag -t algorag-web:${{ github.sha }} ./frontend
+        run: |
+          az acr build -r algorag -t algorag-web:${{ github.sha }} \
+            --build-arg API_URL="https://algorag-api.jollymeadow-3bdbd978.uaenorth.azurecontainerapps.io" \
+            ./frontend
 
       - name: Deploy frontend
         run: |
