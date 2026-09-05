@@ -53,15 +53,20 @@ jobs:
              "tenantId":"${{ secrets.AZURE_TENANT_ID }}"}
 
       - name: Build frontend image
-        run: az acr build -r algorag -t algorag-frontend:${{ github.sha }} ./frontend
+        run: az acr build -r algorag -t algorag-web:${{ github.sha }} ./frontend
 
       - name: Deploy frontend
         run: |
+          az containerapp registry set \
+            -n algorag-frontend -g algorag-rg \
+            --server algorag.azurecr.io \
+            --username $(az acr credential show -n algorag --query username -o tsv) \
+            --password $(az acr credential show -n algorag --query 'passwords[0].value' -o tsv)
           az containerapp ingress update \
             -n algorag-frontend -g algorag-rg --target-port 3000
           az containerapp update \
             -n algorag-frontend -g algorag-rg \
-            --image algorag.azurecr.io/algorag-frontend:${{ github.sha }} \
+            --image algorag.azurecr.io/algorag-web:${{ github.sha }} \
             --cpu 1 --memory 2Gi \
             --set-env-vars API_URL="https://algorag-api.jollymeadow-3bdbd978.uaenorth.azurecontainerapps.io"
 
