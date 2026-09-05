@@ -33,7 +33,10 @@ jobs:
             --cpu 2 --memory 4Gi \
             --set-env-vars \
               DATABASE_URL="postgresql://algorag:AlgoRag_Deploy_2026!@algorag-pg-13258.postgres.database.azure.com:5432/algorag?sslmode=require" \
-              LLM_PROVIDER=ollama
+              LLM_PROVIDER=azure \
+              AZURE_OPENAI_ENDPOINT="https://algorag-openai.openai.azure.com" \
+              AZURE_OPENAI_API_KEY="${{ secrets.AZURE_OPENAI_API_KEY }}" \
+              AZURE_OPENAI_DEPLOYMENT="gpt-4.1-mini"
 
       - name: Show the URL
         run: az containerapp show -n algorag-api -g algorag-rg --query properties.configuration.ingress.fqdn -o tsv
